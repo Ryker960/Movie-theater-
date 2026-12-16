@@ -172,13 +172,14 @@
  });
  // 5 rows x 7 plush cinema seats in each auditorium
  function seats(id,cx){
-  const root=$(id);
+  // Use absolute scene coordinates to keep every row visible.
+  const root=scene;
   for(let r=0;r<5;r++) for(let c=0;c<7;c++){
-   let x=cx-6+c*2, z=-17-r*3.1, y=.55+r*.12;
-   box(root,'a-box',{position:x+' '+y+' '+z,width:1.25,height:.8,depth:1.05,material:'color:#9b294b;roughness:.9'});
-   box(root,'a-box',{position:x+' '+(y+.72)+' '+(z+.34),width:1.25,height:1.15,depth:.34,material:'color:#b63a60;roughness:.9'});
-   box(root,'a-box',{position:(x-.72)+' '+(y+.3)+' '+z,width:.2,height:.65,depth:.85,material:'color:#d6b46e'});
-   box(root,'a-box',{position:(x+.72)+' '+(y+.3)+' '+z,width:.2,height:.65,depth:.85,material:'color:#d6b46e'});
+   let x=cx-6+c*2, z=-17-r*3.1, y=.58+r*.12;
+   box(root,'a-box',{position:x+' '+y+' '+z,width:1.42,height:.82,depth:1.12,material:'color:#d13d70;emissive:#4b1025;emissiveIntensity:.22;roughness:.85'});
+   box(root,'a-box',{position:x+' '+(y+.78)+' '+(z+.36),width:1.42,height:1.22,depth:.38,material:'color:#ed5b8d;emissive:#501329;emissiveIntensity:.2;roughness:.85'});
+   box(root,'a-box',{position:(x-.82)+' '+(y+.32)+' '+z,width:.22,height:.68,depth:.92,material:'color:#e4c27c;metalness:.15'});
+   box(root,'a-box',{position:(x+.82)+' '+(y+.32)+' '+z,width:.22,height:.68,depth:.92,material:'color:#e4c27c;metalness:.15'});
   }
  }
  seats('#seats1',-10);seats('#seats2',10);
@@ -429,12 +430,16 @@
 
  // Dedicated projector room with a selectable movie wall and large screen.
  // Movie listings are installed now; actual playback requires a separately licensed video URL/file.
+ // Brighter pools of light inside both auditoriums and the private projector room.
+ [[-10,5,-23,'#ffd58a',1.7,24],[10,5,-23,'#b8d7ff',1.7,24],[0,5,-50,'#ffe0a3',2.6,30],[-10,3,-49,'#c8b4ff',1.2,22],[10,3,-49,'#ffb6ca',1.2,22]].forEach(v=>{
+  box(scene,'a-entity',{light:'type:point;intensity:'+v[4]+';color:'+v[3]+';distance:'+v[5]+';decay:1',position:v[0]+' '+v[1]+' '+v[2]});
+ });
  const projector=box(scene,'a-entity',{id:'projectorRoom'});
- box(projector,'a-plane',{position:'0 .02 -49',rotation:'-90 0 0',width:30,height:22,material:'color:#211927;roughness:.9'});
- box(projector,'a-box',{position:'0 4 -60',width:30,height:8,depth:.7,material:'color:#130f1a'});
- box(projector,'a-box',{position:'-15 3 -49',width:.7,height:6,depth:22,material:'color:#251727'});
- box(projector,'a-box',{position:'15 3 -49',width:.7,height:6,depth:22,material:'color:#251727'});
- box(projector,'a-box',{position:'0 6.8 -49',width:30,height:.4,depth:22,material:'color:#130f1a'});
+ box(projector,'a-plane',{position:'0 .02 -49',rotation:'-90 0 0',width:30,height:22,material:'color:#51465e;emissive:#171222;emissiveIntensity:.25;roughness:.9'});
+ box(projector,'a-box',{position:'0 4 -60',width:30,height:8,depth:.7,material:'color:#30283b;emissive:#100c18;emissiveIntensity:.18'});
+ box(projector,'a-box',{position:'-15 3 -49',width:.7,height:6,depth:22,material:'color:#493047;emissive:#160d19;emissiveIntensity:.12'});
+ box(projector,'a-box',{position:'15 3 -49',width:.7,height:6,depth:22,material:'color:#493047;emissive:#160d19;emissiveIntensity:.12'});
+ box(projector,'a-box',{position:'0 6.8 -49',width:30,height:.4,depth:22,material:'color:#30283b;emissive:#100c18;emissiveIntensity:.18'});
  box(projector,'a-text',{value:'GRAND LUXE  •  PRIVATE PROJECTOR ROOM',position:'0 5.7 -48.5',align:'center',width:18,color:'#f4d28c'});
  const movieScreen=box(projector,'a-plane',{position:'0 3.8 -59.45',width:14,height:7.4,material:'color:#e8e5df;emissive:#777777;emissiveIntensity:.3;side:double'});
  box(projector,'a-box',{position:'0 3.8 -59.8',width:14.5,height:7.9,depth:.25,material:'color:#08070c'});
