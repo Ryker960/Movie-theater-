@@ -493,6 +493,21 @@
   const movieScreen=box(projector,'a-plane',{position:'0 3.8 -59.45',width:14,height:7.4,material:'color:#e8e5df;emissive:#777777;emissiveIntensity:.3;side:double'});
  box(projector,'a-box',{position:'0 3.8 -59.8',width:14.5,height:7.9,depth:.25,material:'color:#08070c'});
  movieScreen.setAttribute('position','0 3.8 -59.62');
+ // Route direct video files to the in-world projector screen as well as the control panel.
+ let projectorVideoTexture=null;
+ filePlayer.addEventListener('loadeddata',()=>{
+  const screenMesh=movieScreen.getObject3D('mesh');
+  if(!screenMesh||!window.THREE)return;
+  if(projectorVideoTexture)projectorVideoTexture.dispose();
+  projectorVideoTexture=new THREE.VideoTexture(filePlayer);
+  projectorVideoTexture.colorSpace=THREE.SRGBColorSpace;
+  screenMesh.material.map=projectorVideoTexture;
+  screenMesh.material.color.set('#ffffff');
+  screenMesh.material.emissive.set('#ffffff');
+  screenMesh.material.emissiveMap=projectorVideoTexture;
+  screenMesh.material.emissiveIntensity=1;
+  screenMesh.material.needsUpdate=true;
+ });
  const screenTitle=box(projector,'a-text',{value:'SELECT A MOVIE',position:'0 4.1 -59.35',align:'center',width:10,color:'#2b2432'});
  const screenSub=box(projector,'a-text',{value:'Choose a title from the movie wall',position:'0 3.2 -59.34',align:'center',width:8,color:'#6b5c72'});
  const movies=[
