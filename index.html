@@ -204,9 +204,22 @@
    this.el.sceneEl.addEventListener('enter-vr',()=>toast('VR mode ready — use the left thumbstick to walk'));
   },
   tick:function(t,dt){if(!dt)return;let s=Math.min(dt/1000,.05),k=this.keys;
-   let x=(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)+this.moveX;
-   let y=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0)+this.moveY;
-   const yaw=cam.object3D.rotation.y;
+   let vrX=0,vrY=0,turnX=0;
+   const xr=this.el.sceneEl.renderer&&this.el.sceneEl.renderer.xr;
+   const session=xr&&xr.getSession&&xr.getSession();
+   if(session){
+    for(const source of session.inputSources){
+     if(!source.gamepad)continue;
+     const a=source.gamepad.axes||[];
+     const ax=(a.length>=4&&Math.abs(a[2])+Math.abs(a[3])>Math.abs(a[0])+Math.abs(a[1]))?2:0;
+     if(source.handedness==='left'){vrX=a[ax]||0;vrY=a[ax+1]||0;}
+     if(source.handedness==='right')turnX=a[ax]||0;
+    }
+   }
+   if(Math.abs(turnX)>.16)rig.object3D.rotation.y-=turnX*2.4*s;
+   let x=(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)+this.moveX+vrX;
+   let y=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0)+this.moveY-vrY;
+   const yaw=cam.object3D.rotation.y+rig.object3D.rotation.y;
    this.forward.set(-Math.sin(yaw),0,-Math.cos(yaw));this.right.set(Math.cos(yaw),0,-Math.sin(yaw));
    this.v.set(0,0,0).addScaledVector(this.right,x).addScaledVector(this.forward,y);
    if(this.v.lengthSq()>1)this.v.normalize();
@@ -223,8 +236,8 @@
  AFRAME.registerComponent('thumbstick-walk',{
   init:function(){this.el.addEventListener('thumbstickmoved',e=>{let d=e.detail||{};rig.components['simple-walk'].moveX=THREE.MathUtils.clamp(d.x||0,-1,1);rig.components['simple-walk'].moveY=THREE.MathUtils.clamp(-(d.y||0),-1,1)});this.el.addEventListener('thumbstickup',()=>{rig.components['simple-walk'].moveX=0;rig.components['simple-walk'].moveY=0});}
  });
- // Thumbstick rotation from right controller's axis events.
- $('#vrRight').addEventListener('thumbstickmoved',e=>{let d=e.detail||{};if(Math.abs(d.x||0)>.12)cam.object3D.rotation.y-=d.x*.045});
+ // VR thumbsticks are read directly from the active WebXR gamepads in simple-walk.tick.
+ // This avoids relying on controller events that some Quest Browser versions do not emit.
  // Mobile virtual joystick. Move the rig directly on phones instead of relying
  // on A-Frame component input, so mobile walking still works if component setup fails.
  const pad=$('#stick'),knob=$('#knob');let active=false,cx=0,cy=0,mobileAxisX=0,mobileAxisY=0,lastMobileFrame=0;
