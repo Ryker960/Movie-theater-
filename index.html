@@ -57,7 +57,7 @@
  <a-mixin id="velvet" material="color:#681d32; roughness:.85"></a-mixin>
  <a-mixin id="dark" material="color:#171522; roughness:.9"></a-mixin>
 </a-assets>
-<a-entity light="type:ambient;intensity:0.82;color:#d8d1ff"></a-entity>
+<a-entity light="type:ambient;intensity:1.35;color:#ffffff"></a-entity>
 <a-entity light="type:directional;intensity:0.65;color:#ffe4b3" position="-4 9 7"></a-entity>
 <a-entity light="type:point;intensity:1.25;color:#ffcc77;distance:24" position="0 5 5"></a-entity>
 <a-entity light="type:point;intensity:0.8;color:#9a78ff;distance:18" position="-11 4 -4"></a-entity>
@@ -431,17 +431,22 @@
  // Dedicated projector room with a selectable movie wall and large screen.
  // Movie listings are installed now; actual playback requires a separately licensed video URL/file.
  // Brighter pools of light inside both auditoriums and the private projector room.
- [[-10,5,-23,'#ffd58a',1.7,24],[10,5,-23,'#b8d7ff',1.7,24],[0,5,-50,'#ffe0a3',2.6,30],[-10,3,-49,'#c8b4ff',1.2,22],[10,3,-49,'#ffb6ca',1.2,22]].forEach(v=>{
+ [[-10,5,-23,'#ffd58a',2.4,30],[10,5,-23,'#b8d7ff',2.4,30],[0,5,-50,'#ffe0a3',5,42],[-10,3,-49,'#c8b4ff',3,34],[10,3,-49,'#ffb6ca',3,34]].forEach(v=>{
   box(scene,'a-entity',{light:'type:point;intensity:'+v[4]+';color:'+v[3]+';distance:'+v[5]+';decay:1',position:v[0]+' '+v[1]+' '+v[2]});
  });
  const projector=box(scene,'a-entity',{id:'projectorRoom'});
- box(projector,'a-plane',{position:'0 .02 -49',rotation:'-90 0 0',width:30,height:22,material:'color:#51465e;emissive:#171222;emissiveIntensity:.25;roughness:.9'});
- box(projector,'a-box',{position:'0 4 -60',width:30,height:8,depth:.7,material:'color:#30283b;emissive:#100c18;emissiveIntensity:.18'});
- box(projector,'a-box',{position:'-15 3 -49',width:.7,height:6,depth:22,material:'color:#493047;emissive:#160d19;emissiveIntensity:.12'});
+ box(projector,'a-plane',{position:'0 .02 -49',rotation:'-90 0 0',width:30,height:22,material:'color:#8b7d98;emissive:#62546f;emissiveIntensity:.8;roughness:.9'});
+ box(projector,'a-box',{position:'0 4 -60',width:30,height:8,depth:.7,material:'color:#65576f;emissive:#40334c;emissiveIntensity:.65'});
+ box(projector,'a-box',{position:'-15 3 -49',width:.7,height:6,depth:22,material:'color:#806079;emissive:#50364e;emissiveIntensity:.55'});
  box(projector,'a-box',{position:'15 3 -49',width:.7,height:6,depth:22,material:'color:#493047;emissive:#160d19;emissiveIntensity:.12'});
  box(projector,'a-box',{position:'0 6.8 -49',width:30,height:.4,depth:22,material:'color:#30283b;emissive:#100c18;emissiveIntensity:.18'});
  box(projector,'a-text',{value:'GRAND LUXE  •  PRIVATE PROJECTOR ROOM',position:'0 5.7 -48.5',align:'center',width:18,color:'#f4d28c'});
- const movieScreen=box(projector,'a-plane',{position:'0 3.8 -59.45',width:14,height:7.4,material:'color:#e8e5df;emissive:#777777;emissiveIntensity:.3;side:double'});
+ // Glowing ceiling panels and direct lights for reliable brightness on Quest.
+  for(let x of [-10,-3.4,3.4,10]){
+   box(projector,'a-box',{position:x+' 6.45 -52',width:4.8,height:.12,depth:1.5,material:'color:#fff0c9;emissive:#fff0c9;emissiveIntensity:1.6'});
+   box(projector,'a-entity',{light:'type:point;intensity:3;color:#fff0d2;distance:18;decay:1',position:x+' 5.9 -52'});
+  }
+  const movieScreen=box(projector,'a-plane',{position:'0 3.8 -59.45',width:14,height:7.4,material:'color:#e8e5df;emissive:#777777;emissiveIntensity:.3;side:double'});
  box(projector,'a-box',{position:'0 3.8 -59.8',width:14.5,height:7.9,depth:.25,material:'color:#08070c'});
  movieScreen.setAttribute('position','0 3.8 -59.62');
  const screenTitle=box(projector,'a-text',{value:'SELECT A MOVIE',position:'0 4.1 -59.35',align:'center',width:10,color:'#2b2432'});
@@ -465,8 +470,8 @@
  // Projector-room seating, arranged in three rows facing the screen.
  for(let r=0;r<3;r++) for(let col=0;col<5;col++){
   const x=-8+col*4, z=-53+r*2.5;
-  box(projector,'a-box',{position:x+' .65 '+z,width:2.1,height:.9,depth:1.15,material:'color:#681d32'});
-  box(projector,'a-box',{position:x+' 1.35 '+(z+.38),width:2.1,height:1.2,depth:.35,material:'color:#812b48'});
+  box(projector,'a-box',{position:x+' .65 '+z,width:2.1,height:.9,depth:1.15,material:'color:#a9365d;emissive:#47152c;emissiveIntensity:.35'});
+  box(projector,'a-box',{position:x+' 1.35 '+(z+.38),width:2.1,height:1.2,depth:.35,material:'color:#c34d77;emissive:#5a1d39;emissiveIntensity:.35'});
  }
  box(projector,'a-text',{value:'MOVIE SELECTION  •  TAP A POSTER',position:'0 1.1 -47.7',align:'center',width:12,color:'#f5d18a'});
 
