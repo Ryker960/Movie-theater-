@@ -215,6 +215,10 @@
    this.el.object3D.position.y=0;
   }
  });
+ // Re-attach after registration so A-Frame reliably initializes the player controller.
+ // This also repairs cases where the scene parsed the component before it was registered.
+ rig.removeAttribute('simple-walk');
+ rig.setAttribute('simple-walk','speed:5');
  AFRAME.registerComponent('thumbstick-walk',{
   init:function(){this.el.addEventListener('thumbstickmoved',e=>{let d=e.detail||{};rig.components['simple-walk'].moveX=THREE.MathUtils.clamp(d.x||0,-1,1);rig.components['simple-walk'].moveY=THREE.MathUtils.clamp(-(d.y||0),-1,1)});this.el.addEventListener('thumbstickup',()=>{rig.components['simple-walk'].moveX=0;rig.components['simple-walk'].moveY=0});}
  });
