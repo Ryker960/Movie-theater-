@@ -233,6 +233,87 @@
   cam.object3D.rotation.set(0,0,0);
   seated=true;sitBtn.textContent='STAND UP';toast('Enjoy the movie! You are seated.');
  });
+ // Extra real-cinema details: self-service ticket kiosks, queue rails, lobby lounge,
+ // restrooms, staff-only door, accessible seating, aisle lights, bins and wayfinding.
+ function sign(txt,x,y,z,color='#f3d18d',w=4){
+  box(scene,'a-box',{position:x+' '+y+' '+z,width:w,height:.85,depth:.12,material:'color:#17121f;metalness:.15'});
+  box(scene,'a-text',{value:txt,position:x+' '+y+' '+(z-.071),align:'center',width:w-.2,color});
+ }
+ function clickable(x,y,z,w,h,d,label,action,color='#2b2137'){
+  const e=box(scene,'a-box',{position:x+' '+y+' '+z,width:w,height:h,depth:d,material:'color:'+color, class:'clickable'});
+  e.addEventListener('click',()=>toast(action));
+  box(scene,'a-text',{value:label,position:x+' '+(y+h*.18)+' '+(z-d/2-.012),align:'center',width:w*1.5,color:'#ffe7b1'});
+  return e;
+ }
+ // Two self-service ticket kiosks beside the staffed box office.
+ for(let x of [-8,8]){
+  box(scene,'a-box',{position:x+' 1.35 10.2',width:1.25,height:2.5,depth:.85,material:'color:#282333'});
+  box(scene,'a-box',{position:x+' 2 9.74',width:.92,height:.78,depth:.08,material:'color:#173b49;emissive:#277a91;emissiveIntensity:.55'});
+  box(scene,'a-box',{position:x+' .35 9.74',width:.7,height:.12,depth:.08,material:'color:#c9a45c'});
+  const kiosk=box(scene,'a-box',{position:x+' 1.9 9.65',width:1.05,height:1.8,depth:.18,material:'color:#ffffff;opacity:0;transparent:true',class:'clickable'});
+  kiosk.addEventListener('click',()=>toast('Ticket kiosk: choose a movie and auditorium at the ticket counter.'));
+ }
+ sign('SELF-SERVICE TICKETS',-8,3.1,9.5,'#b8e7ff',4);
+ sign('SELF-SERVICE TICKETS',8,3.1,9.5,'#b8e7ff',4);
+ // Queue lanes with brass posts and velvet ropes.
+ for(let x of [-4.8,-2.4,2.4,4.8]){
+  for(let z of [7.7,9.2]) box(scene,'a-cylinder',{position:x+' .55 '+z,radius:.09,height:1.1,material:'color:#c9a45c;metalness:.65'});
+ }
+ for(let z of [7.7,9.2]) for(let x of [-3.6,3.6])
+  box(scene,'a-cylinder',{position:x+' .72 '+z,radius:.045,height:2.4,rotation:'0 0 90',material:'color:#701e39'});
+ // Lobby lounge: low tables, sofas and plants.
+ for(let x of [-12,12]){
+  box(scene,'a-box',{position:x+' .55 5.8',width:4.2,height:1.1,depth:1.35,material:'color:#51243d'});
+  box(scene,'a-box',{position:x+' 1.12 5.8',width:4.35,height:.16,depth:1.45,material:'color:#bd9858'});
+  box(scene,'a-cylinder',{position:(x+(x<0?2.7:-2.7))+' .7 5.8',radius:.52,height:1.4,material:'color:#263f36'});
+  box(scene,'a-sphere',{position:(x+(x<0?2.7:-2.7))+' 1.55 5.8',radius:.62,material:'color:#39704d'});
+ }
+ for(let x of [-9,9]){
+  box(scene,'a-cylinder',{position:x+' .55 7.8',radius:.62,height:.16,material:'color:#b58a45'});
+  box(scene,'a-cylinder',{position:x+' .28 7.8',radius:.08,height:.55,material:'color:#725332'});
+ }
+ // Restroom entrances and clear signs along the side hall.
+ sign('RESTROOMS  →',-19,3.3,-6,'#bce6ff',4);
+ sign('←  RESTROOMS',19,3.3,-6,'#bce6ff',4);
+ for(let x of [-19,19]){
+  box(scene,'a-box',{position:x+' 1.6 -8.2',width:.18,height:3.2,depth:2.4,material:'color:#493a4b'});
+  box(scene,'a-box',{position:(x+(x<0?.15:-.15))+' 1.5 -8.2',width:.08,height:2.8,depth:1.1,material:'color:#765c4c'});
+  box(scene,'a-box',{position:x+' 2.8 -8.2',width:.3,height:.1,depth:.2,material:'color:#c9a45c'});
+ }
+ // Staff-only office and janitor closet.
+ box(scene,'a-box',{position:'-19 1.6 3',width:.18,height:3.2,depth:3.2,material:'color:#312b38'});
+ sign('STAFF ONLY',-19,3.25,3,'#ffbd91',3.2);
+ box(scene,'a-box',{position:'19 1.5 3',width:.18,height:3,depth:2.5,material:'color:#38433e'});
+ sign('CLEANING / SUPPLIES',19,3.1,3,'#bde9d0',4.2);
+ // Fire exit signs and emergency lights.
+ for(let x of [-20,20]){
+  box(scene,'a-box',{position:x+' 6.5 16.2',width:2.2,height:.55,depth:.12,material:'color:#145b3c;emissive:#167a4b;emissiveIntensity:.6'});
+  box(scene,'a-text',{value:'EXIT  →',position:x+' 6.5 16.12',align:'center',width:2,color:'#d8ffe7'});
+  box(scene,'a-box',{position:x+' 6.5 -10.8',width:2.2,height:.55,depth:.12,material:'color:#145b3c;emissive:#167a4b;emissiveIntensity:.6'});
+  box(scene,'a-text',{value:'EXIT',position:x+' 6.5 -10.72',align:'center',width:2,color:'#d8ffe7'});
+ }
+ // Trash and recycling stations near concessions and auditorium exits.
+ for(let x of [-7,7]){
+  box(scene,'a-cylinder',{position:x+' .55 -1.2',radius:.42,height:1.1,material:'color:#344e48'});
+  box(scene,'a-cylinder',{position:x+' 1.12 -1.2',radius:.44,height:.12,material:'color:#a9b6a9'});
+  box(scene,'a-text',{value:'TRASH / RECYCLE',position:x+' 1.25 -1.65',rotation:'0 0 0',align:'center',width:2.2,color:'#d9e7d9'});
+ }
+ // Auditorium wayfinding, carpeted aisles, step lights and accessible companion spaces.
+ for(const cx of [-10,10]){
+  for(let r=0;r<5;r++){
+   let z=-17-r*3.1;
+   box(scene,'a-box',{position:cx-7.65+' '+(.16+r*.12)+' '+z,width:.16,height:.22,depth:1.3,material:'color:#e7bd67;emissive:#d9a94d;emissiveIntensity:.55'});
+   box(scene,'a-box',{position:cx+7.65+' '+(.16+r*.12)+' '+z,width:.16,height:.22,depth:1.3,material:'color:#e7bd67;emissive:#d9a94d;emissiveIntensity:.55'});
+  }
+  box(scene,'a-plane',{position:(cx-6)+' .04 -31',rotation:'-90 0 0',width:2.2,height:2.2,material:'color:#aab3b8;roughness:.9'});
+  box(scene,'a-text',{value:'♿ ACCESSIBLE SEATING',position:(cx-6)+' 1.4 -31',align:'center',width:3.5,color:'#d8eaff'});
+  box(scene,'a-box',{position:cx+' 1.5 -14.2',width:5,height:.18,depth:.3,material:'color:#c9a45c'});
+ }
+ // Clickable concessions and ticket desk give simple in-world feedback.
+ const concessionHit=box(scene,'a-box',{position:'0 2 1.2',width:12,height:2.4,depth:.4,material:'color:#ffffff;opacity:0;transparent:true',class:'clickable'});
+ concessionHit.addEventListener('click',()=>toast('Concessions: popcorn, fountain drinks, candy and nachos!'));
+ const ticketHit=box(scene,'a-box',{position:'0 1.8 10.1',width:7.5,height:2.3,depth:.35,material:'color:#ffffff;opacity:0;transparent:true',class:'clickable'});
+ ticketHit.addEventListener('click',()=>toast('Box office: ask for tickets, showtimes or accessibility assistance.'));
  // Screen title cards; later the owner can add licensed/local video sources.
  box(scene,'a-text',{value:'NOW SHOWING  •  CHOOSE YOUR ADVENTURE',position:'-10 7.9 -37.55',align:'center',width:12,color:'#fff0c8'});
  box(scene,'a-text',{value:'NOW SHOWING  •  STARLIGHT PREMIERE',position:'10 7.9 -37.55',align:'center',width:12,color:'#d5e3ff'});
