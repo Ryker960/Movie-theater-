@@ -416,8 +416,8 @@
  try{movieQueue=JSON.parse(localStorage.getItem('grandLuxeMovieQueue')||'[]');}catch(e){movieQueue=[];}
  function showQueue(){queueStatus.textContent=movieQueue.length?('Playlist: '+movieQueue.length+' movie(s)'+(queueActive?' • Playing '+(queueIndex+1)+' of '+movieQueue.length:'')):'Playlist is empty.';}
  queueInput.value=movieQueue.join('\n');showQueue();
- function readQueue(){return queueInput.value.split(/\\r?\\n/).map(v=>v.trim()).filter(Boolean);}
- function validMovieUrl(v){return /^https?:\\/\\//i.test(v)&&/\\.(mp4|webm|ogg)(\\?|#|$)/i.test(v);}
+ function readQueue(){return queueInput.value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);}
+ function validMovieUrl(v){return /^https?:\/\//i.test(v)&&/\.(mp4|webm|ogg)(\?|#|$)/i.test(v);}
  function playQueueItem(){
   if(!movieQueue.length){queueActive=false;showQueue();toast('Add direct MP4/WebM movie links first.');return;}
   const value=movieQueue[queueIndex];
