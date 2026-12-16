@@ -25,7 +25,7 @@
 <div id="help">WASD / arrow keys: walk<br>Mouse: look around<br>VR: left thumbstick to walk, right thumbstick to turn<br>Phone: left pad to walk, drag right side to look</div>
 <div id="toast"></div>
 <div id="nav">
-<button data-go="lobby">LOBBY</button><button data-go="one">AUDITORIUM 1</button><button data-go="two">AUDITORIUM 2</button><button data-go="arcade">ARCADE</button><button id="sitBtn">SIT DOWN</button>
+<button data-go="lobby">LOBBY</button><button data-go="one">AUDITORIUM 1</button><button data-go="two">AUDITORIUM 2</button><button data-go="arcade">ARCADE</button><button data-go="projector">PROJECTOR ROOM</button><button id="sitBtn">SIT DOWN</button>
 </div>
 <div id="stick"><div id="knob"></div></div><div id="lookhint">DRAG TO LOOK</div>
 <a-scene renderer="antialias:false; colorManagement:true; physicallyCorrectLights:false" background="color: #090812" vr-mode-ui="enabled:true" device-orientation-permission-ui="enabled:false">
@@ -189,7 +189,7 @@
    if(this.v.lengthSq()>1)this.v.normalize();
    this.el.object3D.position.addScaledVector(this.v,this.data.speed*s);
    this.el.object3D.position.x=THREE.MathUtils.clamp(this.el.object3D.position.x,-21,21);
-   this.el.object3D.position.z=THREE.MathUtils.clamp(this.el.object3D.position.z,-40,16.5);
+   this.el.object3D.position.z=THREE.MathUtils.clamp(this.el.object3D.position.z,-59,16.5);
    this.el.object3D.position.y=0;
   }
  });
@@ -210,7 +210,7 @@
  let look=null;document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.clientX>innerWidth*.48&&e.target!==pad)look={x:e.clientX,y:e.clientY};});
  document.addEventListener('pointermove',e=>{if(!look)return;let dx=e.clientX-look.x,dy=e.clientY-look.y;cam.object3D.rotation.y-=dx*.004;cam.object3D.rotation.x=THREE.MathUtils.clamp(cam.object3D.rotation.x-dy*.003,-1.1,1.1);look={x:e.clientX,y:e.clientY}});
  document.addEventListener('pointerup',()=>look=null);
- const spots={lobby:[0,0,14,0],one:[-10,0,-10,0],two:[10,0,-10,0],arcade:[0,0,-1,0]};
+ const spots={lobby:[0,0,14,0],one:[-10,0,-10,0],two:[10,0,-10,0],arcade:[0,0,-1,0],projector:[0,0,-46,0]};
  document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{let p=spots[b.dataset.go];rig.object3D.position.set(p[0],p[1],p[2]);cam.object3D.rotation.set(0,p[3],0);toast(b.textContent+' — welcome!')}));
  // Sit in the nearest auditorium chair. The camera lowers to seated eye height.
  let seated=false,standPosition=null;
@@ -317,6 +317,49 @@
  // Screen title cards; later the owner can add licensed/local video sources.
  box(scene,'a-text',{value:'NOW SHOWING  •  CHOOSE YOUR ADVENTURE',position:'-10 7.9 -37.55',align:'center',width:12,color:'#fff0c8'});
  box(scene,'a-text',{value:'NOW SHOWING  •  STARLIGHT PREMIERE',position:'10 7.9 -37.55',align:'center',width:12,color:'#d5e3ff'});
+
+ // Dedicated projector room with a selectable movie wall and large screen.
+ // Movie listings are installed now; actual playback requires a separately licensed video URL/file.
+ const projector=box(scene,'a-entity',{id:'projectorRoom'});
+ box(projector,'a-plane',{position:'0 .02 -49',rotation:'-90 0 0',width:30,height:22,material:'color:#211927;roughness:.9'});
+ box(projector,'a-box',{position:'0 4 -60',width:30,height:8,depth:.7,material:'color:#130f1a'});
+ box(projector,'a-box',{position:'-15 3 -49',width:.7,height:6,depth:22,material:'color:#251727'});
+ box(projector,'a-box',{position:'15 3 -49',width:.7,height:6,depth:22,material:'color:#251727'});
+ box(projector,'a-box',{position:'0 6.8 -49',width:30,height:.4,depth:22,material:'color:#130f1a'});
+ box(projector,'a-text',{value:'GRAND LUXE  •  PRIVATE PROJECTOR ROOM',position:'0 5.7 -48.5',align:'center',width:18,color:'#f4d28c'});
+ const movieScreen=box(projector,'a-plane',{position:'0 3.8 -59.45',width:14,height:7.4,material:'color:#e8e5df;emissive:#777777;emissiveIntensity:.3;side:double'});
+ box(projector,'a-box',{position:'0 3.8 -59.8',width:14.5,height:7.9,depth:.25,material:'color:#08070c'});
+ movieScreen.setAttribute('position','0 3.8 -59.62');
+ const screenTitle=box(projector,'a-text',{value:'SELECT A MOVIE',position:'0 4.1 -59.35',align:'center',width:10,color:'#2b2432'});
+ const screenSub=box(projector,'a-text',{value:'Choose a title from the movie wall',position:'0 3.2 -59.34',align:'center',width:8,color:'#6b5c72'});
+ const movies=[
+  {title:"FIVE NIGHTS AT FREDDY'S",sub:'2023  •  HORROR  •  3D EDITION EXISTS',color:'#67243a',note:'A licensed 3D edition exists; add an authorized 3D video source to play it.'},
+  {title:"THE SUPER MARIO BROS. MOVIE",sub:'2023  •  ANIMATION  •  3D EDITION EXISTS',color:'#244b85',note:'A 3D edition exists; add an authorized 3D video source to play it.'},
+  {title:'SONIC THE HEDGEHOG 3',sub:'2024  •  ACTION / ADVENTURE',color:'#164e85',note:'I could not verify an official 3D edition for this title.'},
+  {title:'A MINECRAFT MOVIE',sub:'2025  •  ADVENTURE  •  3D EDITION EXISTS',color:'#397044',note:'A 3D edition exists; add an authorized 3D video source to play it.'},
+  {title:"FIVE NIGHTS AT FREDDY'S 2",sub:'2025  •  HORROR  •  3D EDITION EXISTS',color:'#55223c',note:'A 3D Blu-ray edition exists; add an authorized 3D video source to play it.'},
+  {title:'LILO & STITCH',sub:'2025  •  FAMILY  •  3D EDITION EXISTS',color:'#27758a',note:'A 3D theatrical edition exists; add an authorized 3D video source to play it.'}
+ ];
+ box(projector,'a-text',{value:'CHOOSE YOUR MOVIE',position:'0 5.1 -48.35',align:'center',width:12,color:'#f4d28c'});
+ movies.forEach((m,i)=>{
+  const x=-9.3+(i%3)*9.3, y=3.4-Math.floor(i/3)*3.05, z=-48.15;
+  const card=box(projector,'a-box',{position:x+' '+y+' '+z,width:8.2,height:2.45,depth:.22,material:'color:'+m.color+';emissive:'+m.color+';emissiveIntensity:.18',class:'clickable'});
+  box(projector,'a-text',{value:m.title,position:x+' '+(y+.35)+' '+(z-.13),align:'center',width:7.6,color:'#fff3d8'});
+  box(projector,'a-text',{value:m.sub,position:x+' '+(y-.45)+' '+(z-.14),align:'center',width:7.4,color:'#f3d49a'});
+  card.addEventListener('click',()=>{
+   screenTitle.setAttribute('value',m.title);
+   screenSub.setAttribute('value','MOVIE SELECTED  •  VIDEO SOURCE NOT CONNECTED');
+   toast(m.note);
+  });
+ });
+ // Projector-room seating, arranged in three rows facing the screen.
+ for(let r=0;r<3;r++) for(let col=0;col<5;col++){
+  const x=-8+col*4, z=-53+r*2.5;
+  box(projector,'a-box',{position:x+' .65 '+z,width:2.1,height:.9,depth:1.15,material:'color:#681d32'});
+  box(projector,'a-box',{position:x+' 1.35 '+(z+.38),width:2.1,height:1.2,depth:.35,material:'color:#812b48'});
+ }
+ box(projector,'a-text',{value:'MOVIE SELECTION  •  TAP A POSTER',position:'0 1.1 -47.7',align:'center',width:12,color:'#f5d18a'});
+
  setTimeout(()=>toast('Welcome to Grand Luxe Cinemas! Explore with the controls.'),1200);
 })();
 </script>
