@@ -47,7 +47,12 @@
  <div class="streamActions"><button id="youtubeSearch">SEARCH YOUTUBE</button></div>
  <input id="movieUrl" type="url" placeholder="Paste a YouTube video link or direct MP4/WebM URL">
  <div class="streamActions"><button id="loadMovie">PLAY ON PROJECTOR</button><button id="stopMovie">STOP</button></div>
- <div id="streamHint">Only videos that allow embedding will play here. Some movies are blocked by copyright or the uploader. A purchased streaming title may not be embeddable.</div>
+ <h3 style="margin:12px 0 5px">MOVIE MARATHON PLAYLIST</h3>
+ <p>Paste one direct MP4/WebM movie link per line. Add several movies, then start the playlist. It automatically advances and repeats from the beginning.</p>
+ <textarea id="movieQueueInput" rows="4" placeholder="https://example.com/movie1.mp4&#10;https://example.com/movie2.mp4" style="width:100%;padding:11px;border-radius:10px;border:1px solid #9a8050;background:#211b2b;color:#fff;font:13px Arial;resize:vertical"></textarea>
+ <div class="streamActions"><button id="saveMovieQueue">SAVE PLAYLIST</button><button id="startMovieQueue">START MARATHON</button><button id="nextMovieQueue">NEXT MOVIE</button></div>
+ <div id="queueStatus" style="font-size:12px;color:#f4d99a;margin:5px 0">Playlist is empty.</div>
+ <div id="streamHint">For automatic next-movie playback, use direct MP4/WebM links that are legally available for reuse. YouTube embeds do not reliably expose end-of-video events to this player.</div>
  <div id="streamPlayer" style="margin-top:12px"><iframe id="streamFrame" title="YouTube movie player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
  <video id="filePlayer" controls playsinline style="display:none;width:100%;max-height:55vh;background:#000;border-radius:10px"></video>
 </div>
@@ -406,6 +411,44 @@
   }catch(e){}
   return null;
  }
+ const queueInput=$('#movieQueueInput'), queueStatus=$('#queueStatus');
+ let movieQueue=[], queueIndex=0, queueActive=false;
+ try{movieQueue=JSON.parse(localStorage.getItem('grandLuxeMovieQueue')||'[]');}catch(e){movieQueue=[];}
+ function showQueue(){queueStatus.textContent=movieQueue.length?('Playlist: '+movieQueue.length+' movie(s)'+(queueActive?' • Playing '+(queueIndex+1)+' of '+movieQueue.length:'')):'Playlist is empty.';}
+ queueInput.value=movieQueue.join('\n');showQueue();
+ function readQueue(){return queueInput.value.split(/\\r?\\n/).map(v=>v.trim()).filter(Boolean);}
+ function validMovieUrl(v){return /^https?:\\/\\//i.test(v)&&/\\.(mp4|webm|ogg)(\\?|#|$)/i.test(v);}
+ function playQueueItem(){
+  if(!movieQueue.length){queueActive=false;showQueue();toast('Add direct MP4/WebM movie links first.');return;}
+  const value=movieQueue[queueIndex];
+  if(!validMovieUrl(value)){queueActive=false;showQueue();toast('Playlist links must be direct MP4, WebM, or OGG files.');return;}
+  streamFrame.src='about:blank';streamFrame.style.display='none';
+  filePlayer.style.display='block';filePlayer.src=value;filePlayer.load();
+  filePlayer.play().then(()=>{showQueue();toast('Playing movie '+(queueIndex+1)+' of '+movieQueue.length);}).catch(()=>{showQueue();toast('Press play on the video controls to start.');});
+ }
+ $('#saveMovieQueue').addEventListener('click',()=>{
+  const items=readQueue();
+  if(!items.length){toast('Paste at least one movie link.');return;}
+  const bad=items.find(v=>!validMovieUrl(v));
+  if(bad){toast('Each line must be a direct .mp4, .webm, or .ogg link.');return;}
+  movieQueue=items;queueIndex=0;queueActive=false;
+  localStorage.setItem('grandLuxeMovieQueue',JSON.stringify(movieQueue));showQueue();
+  toast('Saved '+movieQueue.length+' movies to your playlist.');
+ });
+ $('#startMovieQueue').addEventListener('click',()=>{
+  const items=readQueue();
+  if(items.length){const bad=items.find(v=>!validMovieUrl(v));if(bad){toast('One or more links are not direct video files.');return;}movieQueue=items;localStorage.setItem('grandLuxeMovieQueue',JSON.stringify(movieQueue));}
+  if(!movieQueue.length){toast('Add direct MP4/WebM movie links first.');return;}
+  queueIndex=0;queueActive=true;playQueueItem();
+ });
+ $('#nextMovieQueue').addEventListener('click',()=>{
+  if(!movieQueue.length){toast('Playlist is empty.');return;}
+  queueActive=true;queueIndex=(queueIndex+1)%movieQueue.length;playQueueItem();
+ });
+ filePlayer.addEventListener('ended',()=>{
+  if(!queueActive||!movieQueue.length)return;
+  queueIndex=(queueIndex+1)%movieQueue.length;playQueueItem();
+ });
  $('#loadMovie').addEventListener('click',()=>{
   const value=movieUrl.value.trim();
   if(!value){toast('Paste a video link first.');return;}
@@ -424,6 +467,7 @@
   }
  });
  $('#stopMovie').addEventListener('click',()=>{
+  queueActive=false;showQueue();
   streamFrame.src='about:blank';filePlayer.pause();filePlayer.removeAttribute('src');filePlayer.load();
   toast('Playback stopped.');
  });
