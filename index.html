@@ -333,16 +333,12 @@
  const screenTitle=box(projector,'a-text',{value:'SELECT A MOVIE',position:'0 4.1 -59.35',align:'center',width:10,color:'#2b2432'});
  const screenSub=box(projector,'a-text',{value:'Choose a title from the movie wall',position:'0 3.2 -59.34',align:'center',width:8,color:'#6b5c72'});
  const movies=[
-  {title:"FIVE NIGHTS AT FREDDY'S",sub:'2023  •  HORROR  •  3D EDITION EXISTS',color:'#67243a',note:'A licensed 3D edition exists; add an authorized 3D video source to play it.'},
-  {title:"THE SUPER MARIO BROS. MOVIE",sub:'2023  •  ANIMATION  •  3D EDITION EXISTS',color:'#244b85',note:'A 3D edition exists; add an authorized 3D video source to play it.'},
-  {title:'SONIC THE HEDGEHOG 3',sub:'2024  •  ACTION / ADVENTURE',color:'#164e85',note:'I could not verify an official 3D edition for this title.'},
-  {title:'A MINECRAFT MOVIE',sub:'2025  •  ADVENTURE  •  3D EDITION EXISTS',color:'#397044',note:'A 3D edition exists; add an authorized 3D video source to play it.'},
-  {title:"FIVE NIGHTS AT FREDDY'S 2",sub:'2025  •  HORROR  •  3D EDITION EXISTS',color:'#55223c',note:'A 3D Blu-ray edition exists; add an authorized 3D video source to play it.'},
-  {title:'LILO & STITCH',sub:'2025  •  FAMILY  •  3D EDITION EXISTS',color:'#27758a',note:'A 3D theatrical edition exists; add an authorized 3D video source to play it.'}
+  {title:"FIVE NIGHTS AT FREDDY'S",sub:'2023  •  HORROR  •  MOVIE 1',color:'#67243a',note:'Five Nights at Freddy’s (2023) selected. Add an authorized video source to play it.'},
+  {title:"FIVE NIGHTS AT FREDDY'S 2",sub:'2025  •  HORROR  •  MOVIE 2',color:'#55223c',note:'Five Nights at Freddy’s 2 (2025) selected. Add an authorized video source to play it.'}
  ];
- box(projector,'a-text',{value:'CHOOSE YOUR MOVIE',position:'0 5.1 -48.35',align:'center',width:12,color:'#f4d28c'});
+ box(projector,'a-text',{value:'CHOOSE A FIVE NIGHTS AT FREDDY'S MOVIE',position:'0 5.1 -48.35',align:'center',width:12,color:'#f4d28c'});
  movies.forEach((m,i)=>{
-  const x=-9.3+(i%3)*9.3, y=3.4-Math.floor(i/3)*3.05, z=-48.15;
+  const x=-4.6+(i%2)*9.2, y=3.25, z=-48.15;
   const card=box(projector,'a-box',{position:x+' '+y+' '+z,width:8.2,height:2.45,depth:.22,material:'color:'+m.color+';emissive:'+m.color+';emissiveIntensity:.18',class:'clickable'});
   box(projector,'a-text',{value:m.title,position:x+' '+(y+.35)+' '+(z-.13),align:'center',width:7.6,color:'#fff3d8'});
   box(projector,'a-text',{value:m.sub,position:x+' '+(y-.45)+' '+(z-.14),align:'center',width:7.4,color:'#f3d49a'});
