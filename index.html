@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#100d19">
+<title>Grand Luxe Cinemas</title>
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090812;font-family:Arial,Helvetica,sans-serif}
+#brand{position:fixed;z-index:5;top:12px;left:50%;transform:translateX(-50%);padding:9px 17px;border:1px solid #d5b56c88;border-radius:30px;background:#120e1bd9;color:#f4d99a;letter-spacing:2px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none}
+#help{position:fixed;z-index:5;left:12px;top:12px;max-width:220px;padding:10px 12px;border-radius:12px;background:#100d19d9;border:1px solid #ffffff24;color:#eee;font-size:11px;line-height:1.5;pointer-events:none}
+#nav{position:fixed;z-index:6;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:7px;max-width:96vw;flex-wrap:wrap;justify-content:center}
+#nav button{border:1px solid #c9a65c;background:#171321ed;color:#f8e7bf;border-radius:22px;padding:10px 13px;font-weight:700;font-size:12px;box-shadow:0 3px 14px #0008}
+#nav button:active{background:#75552b}
+#stick{display:none;position:fixed;z-index:7;left:22px;bottom:82px;width:118px;height:118px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff66;touch-action:none}
+#knob{position:absolute;left:34px;top:34px;width:46px;height:46px;border-radius:50%;background:#e8c77cdd;border:2px solid #fff9;box-shadow:0 2px 10px #0008}
+#lookhint{display:none;position:fixed;right:15px;bottom:115px;color:#fff9;font-size:10px;text-shadow:0 1px 3px #000;pointer-events:none}
+#toast{position:fixed;z-index:8;left:50%;top:65px;transform:translateX(-50%);padding:9px 14px;background:#171321ed;border:1px solid #c9a65c;border-radius:20px;color:#f8e7bf;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+@media(pointer:coarse){#stick{display:block}#lookhint{display:block}#help{max-width:160px;font-size:10px}}
+</style>
+</head>
+<body>
+<div id="brand">✦ GRAND LUXE CINEMAS ✦</div>
+<div id="help">WASD / arrow keys: walk<br>Mouse: look around<br>VR: left thumbstick to walk, right thumbstick to turn<br>Phone: left pad to walk, drag right side to look</div>
+<div id="toast"></div>
+<div id="nav">
+<button data-go="lobby">LOBBY</button><button data-go="one">AUDITORIUM 1</button><button data-go="two">AUDITORIUM 2</button><button data-go="arcade">ARCADE</button>
+</div>
+<div id="stick"><div id="knob"></div></div><div id="lookhint">DRAG TO LOOK</div>
+<a-scene renderer="antialias:false; colorManagement:true; physicallyCorrectLights:false" background="color: #090812" vr-mode-ui="enabled:true" device-orientation-permission-ui="enabled:false">
+<a-assets>
+ <a-mixin id="gold" material="color:#c9a45c; metalness:.45; roughness:.38"></a-mixin>
+ <a-mixin id="velvet" material="color:#681d32; roughness:.85"></a-mixin>
+ <a-mixin id="dark" material="color:#171522; roughness:.9"></a-mixin>
+</a-assets>
+<a-entity light="type:ambient;intensity:0.82;color:#d8d1ff"></a-entity>
+<a-entity light="type:directional;intensity:0.65;color:#ffe4b3" position="-4 9 7"></a-entity>
+<a-entity light="type:point;intensity:1.25;color:#ffcc77;distance:24" position="0 5 5"></a-entity>
+<a-entity light="type:point;intensity:0.8;color:#9a78ff;distance:18" position="-11 4 -4"></a-entity>
+<a-entity light="type:point;intensity:0.8;color:#ff668d;distance:18" position="11 4 -4"></a-entity>
+<!-- Main floor and lobby -->
+<a-plane position="0 0 0" rotation="-90 0 0" width="46" height="62" material="color:#292635;roughness:.32;metalness:.22"></a-plane>
+<a-plane position="0 .012 0" rotation="-90 0 0" width="42" height="58" material="color:#373342;roughness:.28;metalness:.15"></a-plane>
+<a-box position="0 8 -12" width="46" height="16" depth="1" material="color:#171421"></a-box>
+<a-box position="-23 4 -5" width="1" height="8" depth="44" material="color:#201b2a"></a-box><a-box position="23 4 -5" width="1" height="8" depth="44" material="color:#201b2a"></a-box>
+<a-box position="0 8 18" width="46" height="16" depth="1" material="color:#171421"></a-box>
+<!-- ceiling and gold trim -->
+<a-box position="0 8 -3" width="45" height=".35" depth="42" material="color:#100e18"></a-box>
+<a-box position="0 7.65 -3" width="44" height=".12" depth="41" material="color:#b58a45"></a-box>
+<a-box position="0 .12 6" width="18" height=".08" depth="14" material="color:#b88c48;metalness:.4"></a-box>
+<a-plane position="0 .17 6" rotation="-90 0 0" width="17.5" height="13.5" material="color:#4b4051;roughness:.25"></a-plane>
+<!-- grand entrance glass doors -->
+<a-box position="-3 2.2 17.35" width="5.6" height="4.4" depth=".18" material="color:#6c9aa0;opacity:.22;transparent:true"></a-box>
+<a-box position="3 2.2 17.35" width="5.6" height="4.4" depth=".18" material="color:#6c9aa0;opacity:.22;transparent:true"></a-box>
+<a-box position="0 4.45 17.25" width="12" height=".18" depth=".35" mixin="gold"></a-box>
+<a-text value="WELCOME TO THE MOVIES" align="center" position="0 5.5 16.8" width="12" color="#f7d58e" font="mozillavr"></a-text>
+<!-- columns -->
+<a-entity id="columns"></a-entity>
+<!-- chandeliers -->
+<a-entity id="lights"></a-entity>
+<!-- ticket desk -->
+<a-box position="0 1.05 11" width="8" height="1.5" depth="1.4" material="color:#332033"></a-box>
+<a-box position="0 1.82 11" width="8.2" height=".16" depth="1.55" mixin="gold"></a-box>
+<a-box position="0 2.15 10.25" width="4.4" height=".35" depth=".08" material="color:#090812;emissive:#d99b4e;emissiveIntensity:.8"></a-box>
+<a-text value="TICKETS  •  GUEST SERVICES" align="center" position="0 2.05 10.18" width="5" color="#ffe1a1"></a-text>
+<a-box position="-5 2.1 10.9" width=".08" height="2.1" depth="1.5" mixin="gold"></a-box><a-box position="5 2.1 10.9" width=".08" height="2.1" depth="1.5" mixin="gold"></a-box>
+<!-- concession stand -->
+<a-box position="0 1.2 2.2" width="13" height="1.7" depth="1.5" material="color:#4b182c"></a-box>
+<a-box position="0 2.1 2.2" width="13.2" height=".16" depth="1.7" mixin="gold"></a-box>
+<a-box position="0 3.5 1.3" width="13" height="2" depth=".25" material="color:#160f20;emissive:#6d1839;emissiveIntensity:.25"></a-box>
+<a-text value="THE GRAND CONCESSION" align="center" position="0 3.65 1.14" width="10" color="#f5d18a"></a-text>
+<a-text value="POPCORN  •  SODA  •  CANDY  •  NACHOS" align="center" position="0 2.85 1.13" width="8" color="#fff1d1"></a-text>
+<!-- display cases -->
+<a-box position="-4 1.8 1.3" width="2" height="1.3" depth=".7" material="color:#d8a33d;emissive:#6e4214;emissiveIntensity:.3"></a-box>
+<a-box position="0 1.8 1.3" width="2" height="1.3" depth=".7" material="color:#bd273d;emissive:#4b0d1b;emissiveIntensity:.3"></a-box>
+<a-box position="4 1.8 1.3" width="2" height="1.3" depth=".7" material="color:#3a6b9b;emissive:#142f55;emissiveIntensity:.3"></a-box>
+<a-text value="FRESH POPCORN" align="center" position="-4 2.7 .9" width="3" color="#ffe4a1"></a-text><a-text value="COLD DRINKS" align="center" position="0 2.7 .9" width="3" color="#ffe4a1"></a-text><a-text value="SWEET TREATS" align="center" position="4 2.7 .9" width="3" color="#ffe4a1"></a-text>
+<!-- poster panels -->
+<a-entity id="posters"></a-entity>
+<!-- hallway carpet -->
+<a-plane position="0 .03 -11" rotation="-90 0 0" width="15" height="19" material="color:#4d142e;roughness:.95"></a-plane>
+<a-text value="THEATRES  →" align="center" position="0 2.6 -10.5" rotation="0 0 0" width="7" color="#f7d58e"></a-text>
+<!-- Auditorium 1 -->
+<a-entity id="aud1">
+ <a-box position="-10 5 -27" width="19" height="10" depth="1" material="color:#100e17"></a-box>
+ <a-box position="-19.5 4 -25" width="1" height="8" depth="24" material="color:#251322"></a-box>
+ <a-box position="-.5 4 -25" width="1" height="8" depth="24" material="color:#251322"></a-box>
+ <a-box position="-10 7.8 -14" width="19" height=".4" depth="22" material="color:#120f19"></a-box>
+ <a-plane position="-10 4.4 -37.8" width="13" height="6.5" material="color:#e7d9c6;emissive:#b9a7a0;emissiveIntensity:.3"></a-plane>
+ <a-box position="-10 4.4 -38.1" width="14" height="7.3" depth=".35" material="color:#09080d"></a-box>
+ <a-text value="SCREEN 01" align="center" position="-10 8.3 -37.7" width="8" color="#e8c77c"></a-text>
+ <a-entity id="seats1"></a-entity>
+</a-entity>
+<!-- Auditorium 2 -->
+<a-entity id="aud2">
+ <a-box position="10 5 -27" width="19" height="10" depth="1" material="color:#100e17"></a-box>
+ <a-box position=".5 4 -25" width="1" height="8" depth="24" material="color:#17162b"></a-box>
+ <a-box position="19.5 4 -25" width="1" height="8" depth="24" material="color:#17162b"></a-box>
+ <a-box position="10 7.8 -14" width="19" height=".4" depth="22" material="color:#120f19"></a-box>
+ <a-plane position="10 4.4 -37.8" width="13" height="6.5" material="color:#d9e8ef;emissive:#668da8;emissiveIntensity:.25"></a-plane>
+ <a-box position="10 4.4 -38.1" width="14" height="7.3" depth=".35" material="color:#09080d"></a-box>
+ <a-text value="SCREEN 02" align="center" position="10 8.3 -37.7" width="8" color="#a9c8ff"></a-text>
+ <a-entity id="seats2"></a-entity>
+</a-entity>
+<!-- arcade area -->
+<a-entity id="arcadeArea">
+ <a-box position="0 2.4 -5.5" width="9" height="4.8" depth=".25" material="color:#160f25;emissive:#542a94;emissiveIntensity:.5"></a-box>
+ <a-text value="STARLIGHT ARCADE" align="center" position="0 3.8 -5.32" width="8" color="#d9b8ff"></a-text>
+</a-entity>
+<!-- Player rig -->
+<a-entity id="rig" position="0 0 14" simple-walk>
+ <a-entity id="camera" camera look-controls="pointerLockEnabled:false" position="0 1.6 0">
+  <a-entity cursor="fuse:false;rayOrigin:mouse" raycaster="objects:.clickable;far:12" position="0 0 -.8" geometry="primitive:ring;radiusInner:.008;radiusOuter:.013" material="color:#f4d28c;shader:flat"></a-entity>
+ </a-entity>
+ <a-entity id="leftHand" hand-controls="hand:left;handModelStyle:lowPoly;handColor:#c69b75"></a-entity>
+ <a-entity id="rightHand" hand-controls="hand:right;handModelStyle:lowPoly;handColor:#c69b75"></a-entity>
+</a-entity>
+<a-entity id="vrLeft" oculus-touch-controls="hand:left" thumbstick-walk></a-entity>
+<a-entity id="vrRight" oculus-touch-controls="hand:right"></a-entity>
+</a-scene>
+<script>
+(function(){
+ const $=s=>document.querySelector(s), scene=$('a-scene'), rig=$('#rig'), cam=$('#camera');
+ const toast=t=>{const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.opacity=0,1800)};
+ const box=(parent,tag,attrs)=>{const e=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));parent.appendChild(e);return e};
+ // Repeated architectural details
+ const cols=$('#columns');
+ for(let z of [13,6,-2,-10,-18]) for(let x of [-16,16]){
+  box(cols,'a-cylinder',{position:x+' 3.8 '+z,radius:.48,height:7.6,material:'color:#c4a36a;metalness:.45;roughness:.3'});
+  box(cols,'a-cylinder',{position:x+' .25 '+z,radius:.78,height:.5,material:'color:#8b683d'});
+  box(cols,'a-cylinder',{position:x+' 7.45 '+z,radius:.72,height:.35,material:'color:#d5b36e'});
+ }
+ const lights=$('#lights');
+ for(let z of [9,-1,-11]) for(let x of [-9,0,9]){
+  box(lights,'a-cylinder',{position:x+' 6.7 '+z,radius:.06,height:1.1,material:'color:#d9b76e'});
+  box(lights,'a-sphere',{position:x+' 6.05 '+z,radius:.42,material:'color:#ffe3a1;emissive:#ffcc70;emissiveIntensity:1.1'});
+  for(let a=0;a<6;a++){let ang=a*Math.PI/3;box(lights,'a-sphere',{position:(x+Math.cos(ang)*.62)+' 6.15 '+(z+Math.sin(ang)*.62),radius:.18,material:'color:#f3d99d;emissive:#d69c4b;emissiveIntensity:.8'});}
+ }
+ // Cinematic poster panels, designed as original abstract movie art
+ const posters=$('#posters');
+ const posterData=[['THE LAST GALAXY','#382b72','#b7a1ff'],['MIDNIGHT EXPRESS','#70253e','#ffbb86'],['KINGDOM OF DREAMS','#185b65','#a2f3e5'],['THE GOLDEN QUEST','#80551e','#ffe39a']];
+ posterData.forEach((p,i)=>{
+  let x=-15+i*10;
+  box(posters,'a-box',{position:x+' 3.1 16.72',width:3.2,height:4.4,depth:.18,material:'color:#100d19'});
+  box(posters,'a-plane',{position:x+' 3.25 16.61',width:2.85,height:4.05,material:'color:'+p[1]});
+  box(posters,'a-sphere',{position:x+' 3.8 16.52',radius:.78,material:'color:'+p[2]+';emissive:'+p[2]+';emissiveIntensity:.45'});
+  box(posters,'a-text',{value:p[0],position:x+' 1.9 16.5',align:'center',width:3.1,color:'#fff0cb'});
+ });
+ // 5 rows x 7 plush cinema seats in each auditorium
+ function seats(id,cx){
+  const root=$(id);
+  for(let r=0;r<5;r++) for(let c=0;c<7;c++){
+   let x=cx-6+c*2, z=-17-r*3.1, y=.55+r*.12;
+   box(root,'a-box',{position:x+' '+y+' '+z,width:1.25,height:.8,depth:1.05,material:'color:#651b35;roughness:.9'});
+   box(root,'a-box',{position:x+' '+(y+.72)+' '+(z+.34),width:1.25,height:1.15,depth:.34,material:'color:#7e2945;roughness:.9'});
+   box(root,'a-box',{position:(x-.72)+' '+(y+.3)+' '+z,width:.2,height:.65,depth:.85,material:'color:#b38a4d'});
+   box(root,'a-box',{position:(x+.72)+' '+(y+.3)+' '+z,width:.2,height:.65,depth:.85,material:'color:#b38a4d'});
+  }
+ }
+ seats('#seats1',-10);seats('#seats2',10);
+ // Arcade machines
+ const arcade=$('#arcadeArea');
+ for(let i=0;i<4;i++){
+  let x=-6+i*4;
+  box(arcade,'a-box',{position:x+' 1.35 -2.5',width:1.5,height:2.7,depth:1.1,material:'color:#28203e'});
+  box(arcade,'a-box',{position:x+' 2 -3.08',width:1.18,height:.85,depth:.08,material:'color:#241c46;emissive:#7046c4;emissiveIntensity:.7'});
+  box(arcade,'a-box',{position:x+' .62 -2.45',width:1.1,height:.12,depth:.55,material:'color:#c49a52'});
+ }
+ // A tiny info sign by the theater doors
+ box(scene,'a-box',{position:'-10 2.2 -12.2',width:4,height:3.5,depth:.18,material:'color:#17121f'});
+ box(scene,'a-text',{value:'AUDITORIUM 1\nTHE GRAND SCREEN',position:'-10 2.7 -12.08',align:'center',width:4,color:'#f4d28c'});
+ box(scene,'a-box',{position:'10 2.2 -12.2',width:4,height:3.5,depth:.18,material:'color:#17121f'});
+ box(scene,'a-text',{value:'AUDITORIUM 2\nTHE STAR SCREEN',position:'10 2.7 -12.08',align:'center',width:4,color:'#b7caff'});
+ // Movement: desktop WASD, mobile pad, VR left thumbstick; right thumbstick rotates.
+ AFRAME.registerComponent('simple-walk',{
+  schema:{speed:{default:5}},
+  init:function(){this.keys={};this.v=new THREE.Vector3();this.forward=new THREE.Vector3();this.right=new THREE.Vector3();this.moveX=0;this.moveY=0;
+   window.addEventListener('keydown',e=>this.keys[e.key.toLowerCase()]=true);
+   window.addEventListener('keyup',e=>this.keys[e.key.toLowerCase()]=false);
+   this.el.sceneEl.addEventListener('enter-vr',()=>toast('VR mode ready — use the left thumbstick to walk'));
+  },
+  tick:function(t,dt){if(!dt)return;let s=Math.min(dt/1000,.05),k=this.keys;
+   let x=(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)+this.moveX;
+   let y=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0)+this.moveY;
+   const yaw=cam.object3D.rotation.y;
+   this.forward.set(-Math.sin(yaw),0,-Math.cos(yaw));this.right.set(Math.cos(yaw),0,-Math.sin(yaw));
+   this.v.set(0,0,0).addScaledVector(this.right,x).addScaledVector(this.forward,y);
+   if(this.v.lengthSq()>1)this.v.normalize();
+   this.el.object3D.position.addScaledVector(this.v,this.data.speed*s);
+   this.el.object3D.position.x=THREE.MathUtils.clamp(this.el.object3D.position.x,-21,21);
+   this.el.object3D.position.z=THREE.MathUtils.clamp(this.el.object3D.position.z,-40,16.5);
+   this.el.object3D.position.y=0;
+  }
+ });
+ AFRAME.registerComponent('thumbstick-walk',{
+  init:function(){this.el.addEventListener('thumbstickmoved',e=>{let d=e.detail||{};rig.components['simple-walk'].moveX=THREE.MathUtils.clamp(d.x||0,-1,1);rig.components['simple-walk'].moveY=THREE.MathUtils.clamp(-(d.y||0),-1,1)});this.el.addEventListener('thumbstickup',()=>{rig.components['simple-walk'].moveX=0;rig.components['simple-walk'].moveY=0});}
+ });
+ // Thumbstick rotation from right controller's axis events.
+ $('#vrRight').addEventListener('thumbstickmoved',e=>{let d=e.detail||{};if(Math.abs(d.x||0)>.12)cam.object3D.rotation.y-=d.x*.045});
+ // Mobile virtual joystick
+ const pad=$('#stick'),knob=$('#knob');let active=false,cx=0,cy=0;
+ function padMove(e){if(!active)return;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),m=Math.min(36,len);if(len){dx=dx/len*m;dy=dy/len*m}
+  knob.style.transform='translate('+dx+'px,'+dy+'px)';rig.components['simple-walk'].moveX=dx/36;rig.components['simple-walk'].moveY=-dy/36;
+ }
+ pad.addEventListener('pointerdown',e=>{active=true;pad.setPointerCapture(e.pointerId);cx=e.clientX;cy=e.clientY;padMove(e)});
+ pad.addEventListener('pointermove',padMove);function padEnd(){active=false;knob.style.transform='';if(rig.components['simple-walk']){rig.components['simple-walk'].moveX=0;rig.components['simple-walk'].moveY=0}}
+ pad.addEventListener('pointerup',padEnd);pad.addEventListener('pointercancel',padEnd);
+ // Drag on the right half of the screen to look around on phones.
+ let look=null;document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.clientX>innerWidth*.48&&e.target!==pad)look={x:e.clientX,y:e.clientY};});
+ document.addEventListener('pointermove',e=>{if(!look)return;let dx=e.clientX-look.x,dy=e.clientY-look.y;cam.object3D.rotation.y-=dx*.004;cam.object3D.rotation.x=THREE.MathUtils.clamp(cam.object3D.rotation.x-dy*.003,-1.1,1.1);look={x:e.clientX,y:e.clientY}});
+ document.addEventListener('pointerup',()=>look=null);
+ const spots={lobby:[0,0,14,0],one:[-10,0,-10,0],two:[10,0,-10,0],arcade:[0,0,-1,0]};
+ document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{let p=spots[b.dataset.go];rig.object3D.position.set(p[0],p[1],p[2]);cam.object3D.rotation.set(0,p[3],0);toast(b.textContent+' — welcome!')}));
+ // Screen title cards; later the owner can add licensed/local video sources.
+ box(scene,'a-text',{value:'NOW SHOWING  •  CHOOSE YOUR ADVENTURE',position:'-10 7.9 -37.55',align:'center',width:12,color:'#fff0c8'});
+ box(scene,'a-text',{value:'NOW SHOWING  •  STARLIGHT PREMIERE',position:'10 7.9 -37.55',align:'center',width:12,color:'#d5e3ff'});
+ setTimeout(()=>toast('Welcome to Grand Luxe Cinemas! Explore with the controls.'),1200);
+})();
+</script>
+</body>
+</html>
