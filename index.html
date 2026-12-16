@@ -224,13 +224,27 @@
  });
  // Thumbstick rotation from right controller's axis events.
  $('#vrRight').addEventListener('thumbstickmoved',e=>{let d=e.detail||{};if(Math.abs(d.x||0)>.12)cam.object3D.rotation.y-=d.x*.045});
- // Mobile virtual joystick
- const pad=$('#stick'),knob=$('#knob');let active=false,cx=0,cy=0;
- function padMove(e){if(!active)return;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),m=Math.min(36,len);if(len){dx=dx/len*m;dy=dy/len*m}
-  knob.style.transform='translate('+dx+'px,'+dy+'px)';rig.components['simple-walk'].moveX=dx/36;rig.components['simple-walk'].moveY=-dy/36;
+ // Mobile virtual joystick. Move the rig directly on phones instead of relying
+ // on A-Frame component input, so mobile walking still works if component setup fails.
+ const pad=$('#stick'),knob=$('#knob');let active=false,cx=0,cy=0,mobileAxisX=0,mobileAxisY=0,lastMobileFrame=0;
+ function mobileMovementFrame(now){
+  const dt=lastMobileFrame?Math.min((now-lastMobileFrame)/1000,.05):0;lastMobileFrame=now;
+  if(active&&(Math.abs(mobileAxisX)+Math.abs(mobileAxisY)>.01)){
+   const yaw=cam.object3D.rotation.y;
+   const forwardX=-Math.sin(yaw),forwardZ=-Math.cos(yaw),rightX=Math.cos(yaw),rightZ=-Math.sin(yaw);
+   let mx=rightX*mobileAxisX+forwardX*mobileAxisY,mz=rightZ*mobileAxisX+forwardZ*mobileAxisY;
+   const len=Math.hypot(mx,mz)||1;mx/=len;mz/=len;
+   rig.object3D.position.x=THREE.MathUtils.clamp(rig.object3D.position.x+mx*5*dt,-21,21);
+   rig.object3D.position.z=THREE.MathUtils.clamp(rig.object3D.position.z+mz*5*dt,-59,16.5);
+  }
+  requestAnimationFrame(mobileMovementFrame);
  }
- pad.addEventListener('pointerdown',e=>{active=true;pad.setPointerCapture(e.pointerId);cx=e.clientX;cy=e.clientY;padMove(e)});
- pad.addEventListener('pointermove',padMove);function padEnd(){active=false;knob.style.transform='';if(rig.components['simple-walk']){rig.components['simple-walk'].moveX=0;rig.components['simple-walk'].moveY=0}}
+ requestAnimationFrame(mobileMovementFrame);
+ function padMove(e){if(!active)return;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),m=Math.min(36,len);if(len){dx=dx/len*m;dy=dy/len*m}
+  knob.style.transform='translate('+dx+'px,'+dy+'px)';mobileAxisX=dx/36;mobileAxisY=-dy/36;
+ }
+ pad.addEventListener('pointerdown',e=>{active=true;pad.setPointerCapture(e.pointerId);cx=e.clientX;cy=e.clientY;mobileAxisX=0;mobileAxisY=0;padMove(e)});
+ pad.addEventListener('pointermove',padMove);function padEnd(){active=false;mobileAxisX=0;mobileAxisY=0;knob.style.transform='';if(rig.components['simple-walk']){rig.components['simple-walk'].moveX=0;rig.components['simple-walk'].moveY=0}}
  pad.addEventListener('pointerup',padEnd);pad.addEventListener('pointercancel',padEnd);
  // Drag on the right half of the screen to look around on phones.
  let look=null;document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.clientX>innerWidth*.48&&e.target!==pad)look={x:e.clientX,y:e.clientY};});
