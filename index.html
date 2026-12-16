@@ -25,7 +25,7 @@
 <div id="help">WASD / arrow keys: walk<br>Mouse: look around<br>VR: left thumbstick to walk, right thumbstick to turn<br>Phone: left pad to walk, drag right side to look</div>
 <div id="toast"></div>
 <div id="nav">
-<button data-go="lobby">LOBBY</button><button data-go="one">AUDITORIUM 1</button><button data-go="two">AUDITORIUM 2</button><button data-go="arcade">ARCADE</button>
+<button data-go="lobby">LOBBY</button><button data-go="one">AUDITORIUM 1</button><button data-go="two">AUDITORIUM 2</button><button data-go="arcade">ARCADE</button><button id="sitBtn">SIT DOWN</button>
 </div>
 <div id="stick"><div id="knob"></div></div><div id="lookhint">DRAG TO LOOK</div>
 <a-scene renderer="antialias:false; colorManagement:true; physicallyCorrectLights:false" background="color: #090812" vr-mode-ui="enabled:true" device-orientation-permission-ui="enabled:false">
@@ -212,6 +212,27 @@
  document.addEventListener('pointerup',()=>look=null);
  const spots={lobby:[0,0,14,0],one:[-10,0,-10,0],two:[10,0,-10,0],arcade:[0,0,-1,0]};
  document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{let p=spots[b.dataset.go];rig.object3D.position.set(p[0],p[1],p[2]);cam.object3D.rotation.set(0,p[3],0);toast(b.textContent+' — welcome!')}));
+ // Sit in the nearest auditorium chair. The camera lowers to seated eye height.
+ let seated=false,standPosition=null;
+ const sitBtn=$('#sitBtn');
+ sitBtn.addEventListener('click',()=>{
+  if(seated){
+   rig.object3D.position.copy(standPosition);
+   cam.setAttribute('position','0 1.6 0');
+   seated=false;sitBtn.textContent='SIT DOWN';toast('You stood up.');return;
+  }
+  const p=rig.object3D.position;let nearest=null,best=Infinity;
+  for(const cx of [-10,10]) for(let r=0;r<5;r++) for(let col=0;col<7;col++){
+   const sx=cx-6+col*2, sz=-17-r*3.1, d=Math.hypot(p.x-sx,p.z-(sz+.8));
+   if(d<best){best=d;nearest={x:sx,z:sz};}
+  }
+  if(best>4.5){toast('Walk close to an auditorium chair first.');return;}
+  standPosition=p.clone();
+  rig.object3D.position.set(nearest.x,0,nearest.z+.85);
+  cam.setAttribute('position','0 1.02 0');
+  cam.object3D.rotation.set(0,0,0);
+  seated=true;sitBtn.textContent='STAND UP';toast('Enjoy the movie! You are seated.');
+ });
  // Screen title cards; later the owner can add licensed/local video sources.
  box(scene,'a-text',{value:'NOW SHOWING  •  CHOOSE YOUR ADVENTURE',position:'-10 7.9 -37.55',align:'center',width:12,color:'#fff0c8'});
  box(scene,'a-text',{value:'NOW SHOWING  •  STARLIGHT PREMIERE',position:'10 7.9 -37.55',align:'center',width:12,color:'#d5e3ff'});
