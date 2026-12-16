@@ -448,57 +448,71 @@
 })();
 </script>
 
-<!-- Independent safety controller: remains available even if the main game script
-     encounters an unrelated error during setup. -->
+<!-- Independent movement fallback; waits until A-Frame has finished creating the scene objects. -->
 <script>
 (function(){
+ const scene=document.querySelector('a-scene');
  const rig=document.getElementById('rig');
  const cam=document.getElementById('camera');
  const pad=document.getElementById('stick');
  const knob=document.getElementById('knob');
- if(!rig||!cam||!pad||!knob)return;
- const destinations={lobby:[0,0,14],one:[-10,0,-10],two:[10,0,-10],arcade:[0,0,-1],projector:[0,0,-46]};
- document.getElementById('nav').addEventListener('click',function(e){
-  const b=e.target.closest('button[data-go]');
-  if(!b)return;
-  const p=destinations[b.dataset.go];
-  if(!p)return;
-  e.preventDefault();e.stopPropagation();
-  rig.object3D.position.set(p[0],p[1],p[2]);
-  cam.object3D.rotation.set(0,0,0);
- },true);
- let pressed=false,originX=0,originY=0,axisX=0,axisY=0,last=0;
- pad.addEventListener('pointerdown',function(e){
-  e.preventDefault();e.stopPropagation();pressed=true;
-  originX=e.clientX;originY=e.clientY;axisX=0;axisY=0;
-  try{pad.setPointerCapture(e.pointerId)}catch(_){}
- },true);
- pad.addEventListener('pointermove',function(e){
-  if(!pressed)return;
-  e.preventDefault();e.stopPropagation();
-  let dx=e.clientX-originX,dy=e.clientY-originY;
-  const len=Math.hypot(dx,dy),scale=len>36?36/len:1;
-  dx*=scale;dy*=scale;
-  axisX=dx/36;axisY=-dy/36;
-  knob.style.transform='translate('+dx+'px,'+dy+'px)';
- },true);
- function release(e){pressed=false;axisX=0;axisY=0;knob.style.transform='';}
- pad.addEventListener('pointerup',release,true);
- pad.addEventListener('pointercancel',release,true);
- pad.addEventListener('lostpointercapture',release,true);
- function frame(now){
-  const dt=last?Math.min((now-last)/1000,.05):0;last=now;
-  if(pressed&&(Math.abs(axisX)+Math.abs(axisY)>.01)){
-   const yaw=cam.object3D.rotation.y;
-   let x=Math.cos(yaw)*axisX-Math.sin(yaw)*axisY;
-   let z=-Math.sin(yaw)*axisX-Math.cos(yaw)*axisY;
-   const len=Math.hypot(x,z)||1;x/=len;z/=len;
-   rig.object3D.position.x=Math.max(-21,Math.min(21,rig.object3D.position.x+x*5*dt));
-   rig.object3D.position.z=Math.max(-59,Math.min(16.5,rig.object3D.position.z+z*5*dt));
+ const nav=document.getElementById('nav');
+ if(!scene||!rig||!cam||!pad||!knob||!nav)return;
+
+ function startControls(){
+  if(rig.dataset.backupControlsReady==='yes')return;
+  rig.dataset.backupControlsReady='yes';
+
+  const destinations={lobby:[0,0,14],one:[-10,0,-10],two:[10,0,-10],arcade:[0,0,-1],projector:[0,0,-46]};
+  nav.addEventListener('click',function(e){
+   const b=e.target.closest('button[data-go]');
+   if(!b)return;
+   const p=destinations[b.dataset.go];
+   if(!p)return;
+   e.preventDefault();
+   rig.setAttribute('position',p.join(' '));
+   cam.setAttribute('rotation','0 0 0');
+   const msg=document.getElementById('toast');
+   if(msg){msg.textContent=b.textContent+' — moved!';msg.style.opacity='1';}
+  },true);
+
+  pad.style.touchAction='none';
+  let pressed=false,originX=0,originY=0,axisX=0,axisY=0,last=0;
+  pad.addEventListener('pointerdown',function(e){
+   e.preventDefault();e.stopPropagation();pressed=true;
+   originX=e.clientX;originY=e.clientY;axisX=0;axisY=0;
+   try{pad.setPointerCapture(e.pointerId)}catch(_){}
+  },true);
+  pad.addEventListener('pointermove',function(e){
+   if(!pressed)return;
+   e.preventDefault();e.stopPropagation();
+   let dx=e.clientX-originX,dy=e.clientY-originY;
+   const len=Math.hypot(dx,dy),scale=len>36?36/len:1;
+   dx*=scale;dy*=scale;axisX=dx/36;axisY=-dy/36;
+   knob.style.transform='translate('+dx+'px,'+dy+'px)';
+  },true);
+  function release(){pressed=false;axisX=0;axisY=0;knob.style.transform='';}
+  pad.addEventListener('pointerup',release,true);
+  pad.addEventListener('pointercancel',release,true);
+  pad.addEventListener('lostpointercapture',release,true);
+
+  function frame(now){
+   const dt=last?Math.min((now-last)/1000,.05):0;last=now;
+   if(pressed&&(Math.abs(axisX)+Math.abs(axisY)>.01)){
+    const yaw=cam.object3D.rotation.y;
+    let x=Math.cos(yaw)*axisX-Math.sin(yaw)*axisY;
+    let z=-Math.sin(yaw)*axisX-Math.cos(yaw)*axisY;
+    const len=Math.hypot(x,z)||1;x/=len;z/=len;
+    const p=rig.object3D.position;
+    p.x=Math.max(-21,Math.min(21,p.x+x*5*dt));
+    p.z=Math.max(-59,Math.min(16.5,p.z+z*5*dt));
+   }
+   requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
  }
- requestAnimationFrame(frame);
+ if(scene.hasLoaded)startControls();
+ else scene.addEventListener('loaded',startControls,{once:true});
 })();
 </script>
 
